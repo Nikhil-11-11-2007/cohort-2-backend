@@ -1,10 +1,8 @@
-
 "use client";
 
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { Sparkles, X } from "lucide-react";
-
 import { ResumeFormData } from "@/schemas/resume.schema";
 import useAI from "@/hooks/useAi";
 
@@ -15,15 +13,19 @@ interface ExperienceDescriptionModalProps {
 
 type ExperienceLevel = "Fresher" | "Junior" | "Mid-Level" | "Senior";
 
-export default function ExperienceDescriptionModal({ index, onClose, }: ExperienceDescriptionModalProps) {
-    const { watch, setValue } = useFormContext<ResumeFormData>();
+export default function ExperienceDescriptionModal({
+    index,
+    onClose,
+}: ExperienceDescriptionModalProps) {
+    const { getValues, setValue } = useFormContext<ResumeFormData>();
 
-    const currentPosition = watch(`workExperience.${index}.position`);
+    const initialPosition = getValues(`workExperience.${index}.position`) ?? "";
 
-    const [jobRole, setJobRole] = useState(currentPosition ?? "");
+    const [jobRole, setJobRole] = useState(initialPosition);
     const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>("Fresher");
     const [yearsOfExperience, setYearsOfExperience] = useState("0");
     const [techStackInput, setTechStackInput] = useState("");
+    const [validationError, setValidationError] = useState<string | null>(null);
 
     const {
         generateExperienceDescription,
@@ -31,23 +33,21 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
         experienceDescriptionError: aiError,
     } = useAI();
 
-    const [validationError, setValidationError] = useState<string | null>(null);
-
     const handleGenerateDescription = async () => {
-        const technologies = techStackInput.split(",").map((tech) => tech.trim()).filter(Boolean);
+        const technologies = techStackInput
+            .split(",")
+            .map((tech) => tech.trim())
+            .filter(Boolean);
         const years = Number(yearsOfExperience);
 
-        // Input validation
         if (!jobRole.trim()) {
             setValidationError("Please enter your job role.");
             return;
         }
-
         if (!techStackInput.trim() || technologies.length === 0) {
             setValidationError("Please add at least one technology.");
             return;
         }
-
         if (yearsOfExperience.trim() === "" || !Number.isFinite(years) || years < 0) {
             setValidationError("Please enter a valid number of years.");
             return;
@@ -55,7 +55,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
 
         setValidationError(null);
 
-        // AI hook se API call
         const description = await generateExperienceDescription({
             jobRole: jobRole.trim(),
             experienceLevel,
@@ -63,15 +62,12 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
             techStack: technologies,
         });
 
-        // API fail hui toh hook null return karega
         if (description === null) return;
 
-        // Successful result ko form mein save karein
         setValue(`workExperience.${index}.position`, jobRole.trim(), {
             shouldValidate: true,
             shouldDirty: true,
         });
-
         setValue(`workExperience.${index}.description`, description, {
             shouldValidate: true,
             shouldDirty: true,
@@ -83,11 +79,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-            onClick={(event) => {
-                if (event.target === event.currentTarget && !isGenerating) {
-                    onClose();
-                }
-            }}
         >
             <div
                 role="dialog"
@@ -100,7 +91,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                     <div>
                         <div className="mb-2 flex items-center gap-2">
                             <Sparkles size={20} className="text-purple-600" />
-
                             <h2
                                 id="experience-description-title"
                                 className="text-xl font-bold text-gray-900"
@@ -108,13 +98,11 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                                 Generate Experience Description
                             </h2>
                         </div>
-
                         <p className="text-sm text-gray-500">
                             Enter your role and technologies to generate an ATS-friendly
                             work experience description.
                         </p>
                     </div>
-
                     <button
                         type="button"
                         onClick={onClose}
@@ -135,7 +123,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                         >
                             Job Role
                         </label>
-
                         <input
                             id="experienceJobRole"
                             type="text"
@@ -158,7 +145,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                         >
                             Experience Level
                         </label>
-
                         <select
                             id="experienceLevel"
                             value={experienceLevel}
@@ -183,7 +169,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                         >
                             Years of Experience
                         </label>
-
                         <input
                             id="yearsOfExperience"
                             type="number"
@@ -208,7 +193,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                         >
                             Tech Stack
                         </label>
-
                         <textarea
                             id="experienceTechStack"
                             rows={3}
@@ -221,7 +205,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                             placeholder="React, TypeScript, Node.js, MongoDB"
                             className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100 disabled:bg-gray-100"
                         />
-
                         <p className="mt-1 text-xs text-gray-500">
                             Separate technologies with commas.
                         </p>
@@ -247,7 +230,6 @@ export default function ExperienceDescriptionModal({ index, onClose, }: Experien
                         >
                             Cancel
                         </button>
-
                         <button
                             type="button"
                             onClick={handleGenerateDescription}

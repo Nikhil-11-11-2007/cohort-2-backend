@@ -101,7 +101,7 @@ export default function ResumeBuilder({
 
     fetchResume();
 
-  }, [resumeId, dispatch, methods]);
+  }, [resumeId, dispatch]);
 
   const onSubmit = async (
     data: ResumeFormData

@@ -16,7 +16,13 @@ export default function ExperienceItem({
     index,
     onRemove,
 }: ExperienceItemProps) {
-    const { register, setValue, watch, formState: { errors }, } = useFormContext<ResumeFormData>();
+    const {
+        register,
+        setValue,
+        watch,
+        formState: { errors },
+    } = useFormContext<ResumeFormData>();
+
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const {
@@ -26,22 +32,17 @@ export default function ExperienceItem({
     } = useAI();
 
     const description = watch(`workExperience.${index}.description`) ?? "";
+    const experienceErrors = errors.workExperience?.[index];
 
     const handleImproveDescription = async () => {
-        const improvedContent = await improveContent({ content: description, });
+        const improvedContent = await improveContent({ content: description });
         if (improvedContent === null) return;
 
-        setValue(
-            `workExperience.${index}.description`,
-            improvedContent,
-            {
-                shouldDirty: true,
-                shouldValidate: true,
-            }
-        );
+        setValue(`workExperience.${index}.description`, improvedContent, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
     };
-
-    const experienceErrors = errors.workExperience?.[index];
 
     return (
         <div className="rounded-xl border border-gray-200 p-5">
@@ -49,7 +50,6 @@ export default function ExperienceItem({
                 <h3 className="font-semibold text-gray-900">
                     Experience {index + 1}
                 </h3>
-
                 <button
                     type="button"
                     onClick={onRemove}
@@ -69,7 +69,6 @@ export default function ExperienceItem({
                     >
                         Company
                     </label>
-
                     <input
                         id={`workExperience-${index}-company`}
                         type="text"
@@ -77,7 +76,6 @@ export default function ExperienceItem({
                         {...register(`workExperience.${index}.company`)}
                         className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
-
                     {experienceErrors?.company && (
                         <p className="mt-1 text-sm text-red-500">
                             {experienceErrors.company.message}
@@ -93,7 +91,6 @@ export default function ExperienceItem({
                     >
                         Position
                     </label>
-
                     <input
                         id={`workExperience-${index}-position`}
                         type="text"
@@ -101,7 +98,6 @@ export default function ExperienceItem({
                         {...register(`workExperience.${index}.position`)}
                         className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
-
                     {experienceErrors?.position && (
                         <p className="mt-1 text-sm text-red-500">
                             {experienceErrors.position.message}
@@ -117,14 +113,12 @@ export default function ExperienceItem({
                     >
                         Start Date
                     </label>
-
                     <input
                         id={`workExperience-${index}-startDate`}
                         type="date"
                         {...register(`workExperience.${index}.startDate`)}
                         className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
-
                     {experienceErrors?.startDate && (
                         <p className="mt-1 text-sm text-red-500">
                             {experienceErrors.startDate.message}
@@ -140,14 +134,12 @@ export default function ExperienceItem({
                     >
                         End Date
                     </label>
-
                     <input
                         id={`workExperience-${index}-endDate`}
                         type="date"
                         {...register(`workExperience.${index}.endDate`)}
                         className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     />
-
                     {experienceErrors?.endDate && (
                         <p className="mt-1 text-sm text-red-500">
                             {experienceErrors.endDate.message}
@@ -164,7 +156,6 @@ export default function ExperienceItem({
                 >
                     Description
                 </label>
-
                 <textarea
                     id={`workExperience-${index}-description`}
                     rows={5}
@@ -172,7 +163,6 @@ export default function ExperienceItem({
                     {...register(`workExperience.${index}.description`)}
                     className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
-
                 <div className="mt-1 flex items-start justify-between">
                     {experienceErrors?.description ? (
                         <p className="text-sm text-red-500">
@@ -181,7 +171,6 @@ export default function ExperienceItem({
                     ) : (
                         <span />
                     )}
-
                     <span className="text-xs text-gray-400">
                         Minimum 10 characters
                     </span>
@@ -190,7 +179,6 @@ export default function ExperienceItem({
 
             {/* AI Description Buttons */}
             <div className="mt-4 flex flex-wrap gap-3">
-                {/* Generate new description */}
                 <button
                     type="button"
                     onClick={() => setIsModalOpen(true)}
@@ -200,7 +188,6 @@ export default function ExperienceItem({
                     Generate with AI
                 </button>
 
-                {/* Improve existing description */}
                 <button
                     type="button"
                     disabled={isImproving || !description.trim()}
@@ -212,14 +199,12 @@ export default function ExperienceItem({
                 </button>
             </div>
 
-            {/* Display improvement errors */}
             {improveError && (
                 <p className="mt-2 text-sm text-red-500" role="alert">
                     {improveError}
                 </p>
             )}
 
-            {/* AI Modal */}
             {isModalOpen && (
                 <ExperienceDescriptionModal
                     index={index}
