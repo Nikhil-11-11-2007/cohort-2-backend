@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { ResumeFormData } from "@/schemas/resume.schema";
 import { Sparkles } from "lucide-react";
-import GenerateSummaryModal from "../Ai-modals/GenerateSummaryModal";
+import GenerateSummaryModal from "./Ai-modals/GenerateSummaryModal";
 import useAI from "@/hooks/useAi";
 
 export default function SummaryStep() {

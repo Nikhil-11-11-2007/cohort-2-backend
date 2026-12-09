@@ -5,7 +5,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import { Plus } from "lucide-react";
 
 import { ResumeFormData } from "@/schemas/resume.schema";
-import ExperienceItem from "../resume-cards/ExperienceItem";
+import ExperienceItem from "./items/ExperienceItem";
 
 export default function ExperienceStep() {
     const { control } = useFormContext<ResumeFormData>();

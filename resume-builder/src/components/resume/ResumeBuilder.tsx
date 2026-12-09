@@ -24,13 +24,13 @@ import {
   ResumeFormData,
 } from "@/schemas/resume.schema";
 
-import PersonalInfoStep from "./PersonalInfoStep";
-import SummaryStep from "./SummaryStep";
-import EducationStep from "./EducationStep";
-import ExperienceStep from "./ExperienceStep";
-import ProjectsStep from "./ProjectsStep";
-import SkillsStep from "./SkillsStep";
-import CertificationsStep from "./CertificationStep";
+import PersonalInfoStep from "./steps/PersonalInfoStep";
+import SummaryStep from "./steps/SummaryStep";
+import EducationStep from "./steps/EducationStep";
+import ExperienceStep from "./steps/ExperienceStep";
+import ProjectsStep from "./steps/ProjectsStep";
+import SkillsStep from "./steps/SkillsStep";
+import CertificationsStep from "./steps/CertificationStep";
 import ResumePreview from "./ResumePreview";
 
 interface ResumeBuilderProps {
