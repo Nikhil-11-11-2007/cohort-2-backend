@@ -13,6 +13,13 @@ export default function ResumePreview() {
         return description.replace(/\s*•\s*/g, "\n• ").trim();
     };
 
+    const normalizeUrl = (url: string) => {
+        const trimmedUrl = url.trim();
+        if (!trimmedUrl) return "";
+        if (/^https?:\/\//i.test(trimmedUrl)) return trimmedUrl;
+        return `https://${trimmedUrl}`;
+    };
+
     const {
         title,
         summary,
@@ -52,18 +59,41 @@ export default function ResumePreview() {
                     )}
                 </div>
 
-                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-blue-600">
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-blue-600">
+
                     {personalInfo?.github && (
-                        <span>{personalInfo.github}</span>
+                        <a
+                            href={normalizeUrl(personalInfo.github)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-blue-800 hover:underline"
+                        >
+                            GitHub
+                        </a>
                     )}
 
                     {personalInfo?.linkedIn && (
-                        <span>{personalInfo.linkedIn}</span>
+                        <a
+                            href={normalizeUrl(personalInfo.linkedIn)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-blue-800 hover:underline"
+                        >
+                            LinkedIn
+                        </a>
                     )}
 
                     {personalInfo?.portfolio && (
-                        <span>{personalInfo.portfolio}</span>
+                        <a
+                            href={normalizeUrl(personalInfo.portfolio)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-blue-800 hover:underline"
+                        >
+                            Portfolio
+                        </a>
                     )}
+
                 </div>
             </div>
 
@@ -173,14 +203,30 @@ export default function ResumePreview() {
                                     </p>
                                 )}
 
-                                <div className="mt-2 flex flex-wrap gap-3 text-sm text-blue-600">
+                                <div className="mt-2 flex flex-wrap gap-4 text-sm text-blue-600">
+
                                     {project.githubUrl && (
-                                        <span>{project.githubUrl}</span>
+                                        <a
+                                            href={normalizeUrl(project.githubUrl)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="font-medium hover:text-blue-800 hover:underline"
+                                        >
+                                            Source Code
+                                        </a>
                                     )}
 
                                     {project.liveUrl && (
-                                        <span>{project.liveUrl}</span>
+                                        <a
+                                            href={normalizeUrl(project.liveUrl)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="font-medium hover:text-blue-800 hover:underline"
+                                        >
+                                            Live Demo
+                                        </a>
                                     )}
+
                                 </div>
                             </div>
                         ))}
