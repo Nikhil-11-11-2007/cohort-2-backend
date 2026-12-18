@@ -9,6 +9,10 @@ export default function ResumePreview() {
     // Pure form ka live data
     const data = watch();
 
+    const formatDescription = (description: string) => {
+        return description.replace(/\s*•\s*/g, "\n• ").trim();
+    };
+
     const {
         title,
         summary,
@@ -130,8 +134,8 @@ export default function ResumePreview() {
                                 </p>
 
                                 {item.description && (
-                                    <p className="mt-2 text-sm leading-6 text-gray-700">
-                                        {item.description}
+                                    <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-700">
+                                        {formatDescription(item.description)}
                                     </p>
                                 )}
                             </div>
@@ -155,8 +159,8 @@ export default function ResumePreview() {
                                 </h3>
 
                                 {project.description && (
-                                    <p className="mt-2 text-sm leading-6 text-gray-700">
-                                        {project.description}
+                                    <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-700">
+                                        {formatDescription(project.description)}
                                     </p>
                                 )}
 
