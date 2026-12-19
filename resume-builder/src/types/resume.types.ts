@@ -1,3 +1,4 @@
+import { ResumeTemplateId } from "@/constants/resumeTemplates";
 import { Types } from "mongoose";
 
 export interface IPersonalInfo {
@@ -37,6 +38,7 @@ export interface IResume {
     _id?: string;
     user_id: string | Types.ObjectId;
     title: string;
+    templateId: ResumeTemplateId;
     summary: string;
     personalInfo: IPersonalInfo;
     workExperience: IWorkExperience[];

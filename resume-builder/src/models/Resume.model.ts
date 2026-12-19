@@ -1,3 +1,4 @@
+import { DEFAULT_RESUME_TEMPLATE, RESUME_TEMPLATE_IDS } from "@/constants/resumeTemplates";
 import { IResume } from "@/types/resume.types";
 import mongoose from "mongoose";
 
@@ -10,6 +11,11 @@ const resumeSchema = new mongoose.Schema<IResume>({
     title: {
         type: String,
         default: ''
+    },
+    templateId: {
+        type: String,
+        enum: [...RESUME_TEMPLATE_IDS],
+        default: DEFAULT_RESUME_TEMPLATE,
     },
     summary: {
         type: String,
