@@ -1,7 +1,9 @@
+import { isValidResumeTemplate } from "@/constants/resumeTemplates";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 import connectDB from "@/lib/mongodb";
 import ResumeModel from "@/models/Resume.model";
 import { ApiResponse } from "@/types/api.types";
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ resumeId: string }> }) {
@@ -23,6 +25,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ resu
         }
 
         const { resumeId } = await params;
+
+        if (!mongoose.Types.ObjectId.isValid(resumeId)) {
+            return NextResponse.json<ApiResponse>(
+                {
+                    success: false,
+                    message: "Invalid resume ID",
+                },
+                { status: 400 }
+            );
+        }
+
 
         const resume = await ResumeModel.findOne({
             _id: resumeId,
@@ -83,9 +96,69 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
             )
         }
 
+        const { resumeId } = await params;
+
+        if (!mongoose.Types.ObjectId.isValid(resumeId)) {
+            return NextResponse.json<ApiResponse>(
+                {
+                    success: false,
+                    message: "Invalid resume ID",
+                },
+                { status: 400 }
+            );
+        }
+
         const body = await req.json()
 
-        const { resumeId } = await params;
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+            return NextResponse.json<ApiResponse>(
+                {
+                    success: false,
+                    message: "Invalid request body",
+                },
+                { status: 400 }
+            );
+        }
+
+        if (body.templateId !== undefined && !isValidResumeTemplate(body.templateId)) {
+            return NextResponse.json<ApiResponse>(
+                {
+                    success: false,
+                    message: "Invalid resume template",
+                },
+                { status: 400 }
+            );
+        }
+
+        const allowedFields = [
+            "title",
+            "summary",
+            "personalInfo",
+            "education",
+            "workExperience",
+            "projects",
+            "skills",
+            "certifications",
+            "templateId",
+        ] as const;
+
+        const updateData: Record<string, unknown> = {};
+
+        for (const field of allowedFields) {
+            if (body[field] !== undefined) {
+                updateData[field] = body[field];
+            }
+        }
+
+        if (Object.keys(updateData).length === 0) {
+            return NextResponse.json<ApiResponse>(
+                {
+                    success: false,
+                    message: "No valid fields provided",
+                },
+                { status: 400 }
+            );
+        }
 
         const updatedResume = await ResumeModel.findOneAndUpdate(
             {
@@ -93,7 +166,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
                 user_id: userId,
             },
             {
-                $set: body,
+                $set: updateData,
             },
             {
                 new: true,
@@ -103,8 +176,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
 
         if (!updatedResume) {
             return NextResponse.json<ApiResponse>({
-                success: false, message: "Failed to update resume"
-            }, { status: 400 })
+                success: false, message: "Resume not Found"
+            }, { status: 404 })
         }
 
         return NextResponse.json<ApiResponse>({
@@ -135,6 +208,14 @@ export async function DELETE({ params }: { params: Promise<{ resumeId: string }>
             )
         }
         const { resumeId } = await params;
+
+        if (!mongoose.Types.ObjectId.isValid(resumeId)) {
+            return NextResponse.json<ApiResponse>(
+                { success: false, message: "Invalid resume ID" },
+                { status: 400 }
+            );
+        }
+
         const deleteResume = await ResumeModel.findOneAndDelete({
             _id: resumeId,
             user_id: userId
@@ -142,13 +223,8 @@ export async function DELETE({ params }: { params: Promise<{ resumeId: string }>
 
         if (!deleteResume) {
             return NextResponse.json<ApiResponse>(
-                {
-                    success: false,
-                    message: "Resume not found",
-                },
-                {
-                    status: 404
-                }
+                { success: false, message: "Resume not found" },
+                { status: 404 }
             )
         }
 
