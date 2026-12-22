@@ -1,9 +1,14 @@
 import axiosInstance from "@/lib/axios";
 import { IResume } from "@/types/resume.types";
 
-export const createResumeApi = async () => {
+import type { ResumeTemplateId } from "@/constants/resumeTemplates";
+
+export const createResumeApi = async (
+    templateId: ResumeTemplateId
+) => {
     const response = await axiosInstance.post(
-        "/resume/create"
+        "/resume/create",
+        { templateId, }
     );
 
     return response.data;

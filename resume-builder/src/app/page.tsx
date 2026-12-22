@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import {
@@ -9,8 +11,13 @@ import {
   Sparkles,
   WandSparkles,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function HomePage() {
+  const router = useRouter()
+  const handleCreateResume = () => {
+    router.push("/templates");
+  };
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -39,13 +46,13 @@ export default function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/auth/register"
+              <button
+                onClick={handleCreateResume}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
               >
                 Create My Resume
                 <ArrowRight size={18} />
-              </Link>
+              </button>
 
               <a
                 href="#features"

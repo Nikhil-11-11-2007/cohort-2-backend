@@ -192,7 +192,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ re
     }
 }
 
-export async function DELETE({ params }: { params: Promise<{ resumeId: string }> }) {
+export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ resumeId: string }> }) {
 
     try {
 

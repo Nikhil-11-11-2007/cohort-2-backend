@@ -1,6 +1,6 @@
 "use client";
 
-import { createResumeApi, getAllResumesApi } from "@/apis/resume.api";
+import { getAllResumesApi } from "@/apis/resume.api";
 import { useRouter } from "next/navigation";
 
 import Navbar from "@/components/shared/Navbar";
@@ -47,19 +47,8 @@ export default function DashboardPage() {
         fetchAllResumes();
     }, [dispatch]);
 
-    const handleCreateResume = async () => {
-        try {
-            const response = await createResumeApi();
-            const resumeId = response.data._id;
-
-            console.log(resumeId, response);
-
-            router.push(
-                `/resume/${resumeId}`
-            );
-        } catch (error) {
-            console.log(error);
-        }
+    const handleCreateResume = () => {
+        router.push("/templates");
     };
 
 
