@@ -1,7 +1,10 @@
+
 "use client";
 
 import { getResumeApi, updateResumeApi } from "@/apis/resume.api";
+
 import { useAppDispatch } from "@/hooks/useAppDispatch";
+
 import {
   setResume,
   setResumeError,
@@ -24,6 +27,17 @@ import {
   ResumeFormData,
 } from "@/schemas/resume.schema";
 
+import {
+  DEFAULT_RESUME_TEMPLATE,
+  RESUME_TEMPLATE_IDS,
+} from "@/constants/resumeTemplates";
+
+import type { ResumeTemplateId } from "@/constants/resumeTemplates";
+
+import {
+  templateRegistry,
+} from "./templates/registry/templateRegistry";
+
 import PersonalInfoStep from "./steps/PersonalInfoStep";
 import SummaryStep from "./steps/SummaryStep";
 import EducationStep from "./steps/EducationStep";
@@ -31,6 +45,7 @@ import ExperienceStep from "./steps/ExperienceStep";
 import ProjectsStep from "./steps/ProjectsStep";
 import SkillsStep from "./steps/SkillsStep";
 import CertificationsStep from "./steps/CertificationStep";
+
 import ResumePreview from "./ResumePreview";
 
 interface ResumeBuilderProps {
@@ -45,7 +60,12 @@ export default function ResumeBuilder({
   const router = useRouter();
 
   const [isSaving, setIsSaving] = useState(false);
+
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Selected Resume Template
+  const [templateId, setTemplateId] =
+    useState<ResumeTemplateId>(DEFAULT_RESUME_TEMPLATE);
 
   const methods = useForm<ResumeFormData>({
     resolver: zodResolver(resumeSchema),
@@ -72,6 +92,7 @@ export default function ResumeBuilder({
     },
   });
 
+  // Fetch Resume
   useEffect(() => {
     const fetchResume = async () => {
       try {
@@ -81,9 +102,16 @@ export default function ResumeBuilder({
         const response = await getResumeApi(resumeId);
 
         if (response.success) {
+          // Update Redux
           dispatch(setResume(response.data));
 
+          // Update Form
           methods.reset(response.data);
+
+          // Restore Saved Template
+          setTemplateId(
+            response.data.templateId ?? DEFAULT_RESUME_TEMPLATE
+          );
         }
 
       } catch (error: any) {
@@ -101,8 +129,9 @@ export default function ResumeBuilder({
 
     fetchResume();
 
-  }, [resumeId, dispatch]);
+  }, [resumeId, dispatch, methods.reset]);
 
+  // Save Resume
   const onSubmit = async (
     data: ResumeFormData
   ) => {
@@ -112,30 +141,40 @@ export default function ResumeBuilder({
 
       const response = await updateResumeApi(
         resumeId,
-        data
+        {
+          ...data,
+          templateId,
+        }
       );
 
-      if (response.success) {
-
-        // Redux mein latest resume update
-        dispatch(setResume(response.data));
-
-        // Form ko latest backend data se sync
-        methods.reset(response.data);
-
-        console.log(
-          response.message ||
-          "Resume saved successfully"
+      if (!response.success) {
+        throw new Error(
+          response.message || "Error in updating resume"
         );
-
-        // Save successful hone ke baad Dashboard
-        router.push("/dashboard");
       }
+
+      // Update Redux with latest resume
+      dispatch(setResume(response.data));
+
+      // Sync form with latest backend data
+      methods.reset(response.data);
+
+      // Restore saved template
+      setTemplateId(
+        response.data.templateId ?? templateId
+      );
+
+      console.log(
+        response.message || "Resume saved successfully"
+      );
+
+      router.push("/dashboard");
 
     } catch (error: any) {
 
       const message =
         error?.response?.data?.message ||
+        error?.message ||
         "Error in updating resume";
 
       setSaveError(message);
@@ -153,6 +192,7 @@ export default function ResumeBuilder({
 
         {/* Header */}
         <div className="mx-auto mb-8 max-w-[1600px]">
+
           <h1 className="text-3xl font-bold text-gray-900">
             Resume Builder
           </h1>
@@ -160,12 +200,46 @@ export default function ResumeBuilder({
           <p className="mt-2 text-gray-500">
             Build and preview your ATS-friendly resume.
           </p>
+
+          {/* Template Selector */}
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+
+            <label
+              htmlFor="templateId"
+              className="text-sm font-medium text-gray-700"
+            >
+              Resume Template
+            </label>
+
+            <select
+              id="templateId"
+              value={templateId}
+              onChange={(event) =>
+                setTemplateId(
+                  event.target.value as ResumeTemplateId
+                )
+              }
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+              {RESUME_TEMPLATE_IDS.map((id) => (
+                <option
+                  key={id}
+                  value={id}
+                >
+                  {templateRegistry[id].name}
+                </option>
+              ))}
+            </select>
+
+          </div>
+
         </div>
 
         <form
           onSubmit={methods.handleSubmit(onSubmit)}
           className="mx-auto max-w-[1600px]"
         >
+
           <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(400px,0.8fr)]">
 
             {/* LEFT SIDE */}
@@ -175,6 +249,7 @@ export default function ResumeBuilder({
               <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
 
                 <div className="mb-6">
+
                   <h2 className="text-xl font-bold text-gray-900">
                     Resume Details
                   </h2>
@@ -182,6 +257,7 @@ export default function ResumeBuilder({
                   <p className="mt-1 text-sm text-gray-500">
                     Give your resume a name for easy identification.
                   </p>
+
                 </div>
 
                 <label
@@ -244,20 +320,28 @@ export default function ResumeBuilder({
 
             </div>
 
-            {/* RIGHT SIDE */}
+            {/* RIGHT SIDE - Desktop Preview */}
             <aside className="hidden xl:block">
-              <ResumePreview />
+
+              <ResumePreview
+                templateId={templateId}
+              />
+
             </aside>
 
           </div>
 
           {/* Mobile Preview */}
           <div className="mt-8 xl:hidden">
+
             <h2 className="mb-4 text-xl font-bold text-gray-900">
               Resume Preview
             </h2>
 
-            <ResumePreview />
+            <ResumePreview
+              templateId={templateId}
+            />
+
           </div>
 
         </form>
