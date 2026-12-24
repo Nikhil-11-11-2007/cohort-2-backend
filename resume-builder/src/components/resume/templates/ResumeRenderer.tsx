@@ -1,17 +1,10 @@
-
-import type { ReactNode } from "react";
-
 import type { ResumeFormData } from "@/schemas/resume.schema";
-import type {
-    ResumeSectionKey,
-} from "@/types/template.types";
-
+import type { ResumeSectionKey, TemplateConfig } from "@/types/template.types";
 import type { ResumeTemplateId } from "@/constants/resumeTemplates";
 
 import { getTemplateConfig } from "./registry/templateRegistry";
 
 import ResumeHeader from "./sections/ResumeHeader";
-
 import SummarySection from "./sections/SummarySection";
 import EducationSection from "./sections/EducationSection";
 import ExperienceSection from "./sections/ExperienceSection";
@@ -27,70 +20,41 @@ interface ResumeRendererProps {
     templateId: ResumeTemplateId;
 }
 
+function renderSection(
+    key: ResumeSectionKey,
+    data: ResumeFormData,
+    config: TemplateConfig
+) {
+    switch (key) {
+        case "summary":
+            return <SummarySection summary={data.summary} config={config} />;
+        case "experience":
+            return <ExperienceSection experiences={data.workExperience} config={config} />;
+        case "projects":
+            return <ProjectsSection projects={data.projects} config={config} />;
+        case "education":
+            return <EducationSection education={data.education} config={config} />;
+        case "skills":
+            return <SkillsSection skills={data.skills} config={config} />;
+        case "certifications":
+            return <CertificationsSection certifications={data.certifications} config={config} />;
+        default:
+            return null;
+    }
+}
+
 export default function ResumeRenderer({
     data,
     templateId,
 }: ResumeRendererProps) {
     const config = getTemplateConfig(templateId);
 
-    // All reusable sections
-    const sectionComponents: Record<
-        ResumeSectionKey,
-        ReactNode
-    > = {
-        summary: (
-            <SummarySection
-                summary={data.summary}
-                config={config}
-            />
-        ),
-
-        experience: (
-            <ExperienceSection
-                experiences={data.workExperience}
-                config={config}
-            />
-        ),
-
-        projects: (
-            <ProjectsSection
-                projects={data.projects}
-                config={config}
-            />
-        ),
-
-        education: (
-            <EducationSection
-                education={data.education}
-                config={config}
-            />
-        ),
-
-        skills: (
-            <SkillsSection
-                skills={data.skills}
-                config={config}
-            />
-        ),
-
-        certifications: (
-            <CertificationsSection
-                certifications={data.certifications}
-                config={config}
-            />
-        ),
-    };
-
-    // Render sections in the requested order
-    const renderSections = (
-        sectionKeys: ResumeSectionKey[]
-    ) => {
-        return sectionKeys.map((key) => (
+    const renderSections = (sectionKeys: ResumeSectionKey[]) =>
+        sectionKeys.map((key) => (
             <div key={key}>
-                {sectionComponents[key]}
+                {renderSection(key, data, config)}
             </div>
         ));
-    };
 
     return (
         <article
@@ -102,28 +66,16 @@ export default function ResumeRenderer({
                 backgroundColor: config.styles.backgroundColor,
             }}
         >
-            {/* Header alignment comes from config */}
-            <ResumeHeader
-                data={data}
-                config={config}
-            />
+            <ResumeHeader data={data} config={config} />
 
-            {/* Single Column */}
-            {config.layout === "single-column" && (
+            {config.layout === "single-column" ? (
                 <SingleColumnLayout>
                     {renderSections(config.sectionOrder)}
                 </SingleColumnLayout>
-            )}
-
-            {/* Two Column */}
-            {config.layout === "two-column" && (
+            ) : (
                 <TwoColumnLayout
-                    main={renderSections(
-                        config.columns?.main ?? []
-                    )}
-                    sidebar={renderSections(
-                        config.columns?.sidebar ?? []
-                    )}
+                    main={renderSections(config.columns?.main ?? [])}
+                    sidebar={renderSections(config.columns?.sidebar ?? [])}
                 />
             )}
         </article>

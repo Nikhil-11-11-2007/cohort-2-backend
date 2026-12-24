@@ -1,10 +1,4 @@
-
 import type { TemplateConfig } from "@/types/template.types";
-
-import {
-    DEFAULT_RESUME_TEMPLATE,
-    RESUME_TEMPLATE_IDS,
-} from "@/constants/resumeTemplates";
 
 import type { ResumeTemplateId } from "@/constants/resumeTemplates";
 
