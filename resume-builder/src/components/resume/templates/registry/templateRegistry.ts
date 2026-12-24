@@ -1,12 +1,19 @@
+
+import {
+    templateConfigs,
+} from "../configs/templateConfigs";
+
+import {
+    DEFAULT_RESUME_TEMPLATE,
+} from "@/constants/resumeTemplates";
+
 import type { ResumeTemplateId } from "@/constants/resumeTemplates";
-import type { TemplateConfig } from "@/types/template.types";
 
-import { templateConfigs } from "../configs/templateConfigs";
-
-export const templateRegistry: Record<ResumeTemplateId, TemplateConfig> = templateConfigs
+export const templateRegistry = templateConfigs;
 
 export const getTemplateConfig = (
     templateId: ResumeTemplateId
-): TemplateConfig => {
-    return templateRegistry[templateId] ?? templateRegistry.classic;
+) => {
+    return templateRegistry[templateId]
+        ?? templateRegistry[DEFAULT_RESUME_TEMPLATE];
 };
