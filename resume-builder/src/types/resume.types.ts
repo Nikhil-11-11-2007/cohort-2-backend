@@ -1,4 +1,5 @@
-import { ResumeTemplateId } from "@/constants/resumeTemplates";
+
+import type { ResumeTemplateId } from "@/constants/resumeTemplates";
 import { Types } from "mongoose";
 
 export interface IPersonalInfo {
@@ -8,7 +9,7 @@ export interface IPersonalInfo {
     location: string;
     github: string;
     linkedIn: string;
-    portfolio: string
+    portfolio: string;
 }
 
 export interface IWorkExperience {
@@ -31,7 +32,45 @@ export interface IEducation {
     institute: string;
     degree: string;
     startDate: string;
-    endDate: string
+    endDate: string;
+}
+
+export type ResumeSectionKey =
+    | "summary"
+    | "experience"
+    | "projects"
+    | "education"
+    | "skills"
+    | "certifications";
+
+export type ResumeLayoutType =
+    | "single-column"
+    | "two-column";
+
+export interface IResumeCustomization {
+    colors: {
+        primaryColor: string;
+        secondaryColor: string;
+        textColor: string;
+        headingColor: string;
+        backgroundColor: string;
+    };
+
+    typography: {
+        fontFamily: string;
+        nameSize: string;
+        headingSize: string;
+        bodySize: string;
+    };
+
+    layout: ResumeLayoutType;
+
+    sectionOrder: ResumeSectionKey[];
+
+    columns: {
+        main: ResumeSectionKey[];
+        sidebar: ResumeSectionKey[];
+    };
 }
 
 export interface IResume {
@@ -39,6 +78,7 @@ export interface IResume {
     user_id: string | Types.ObjectId;
     title: string;
     templateId: ResumeTemplateId;
+    customization?: IResumeCustomization;
     summary: string;
     personalInfo: IPersonalInfo;
     workExperience: IWorkExperience[];
@@ -47,5 +87,5 @@ export interface IResume {
     education: IEducation[];
     certifications?: string[];
     createdAt?: Date;
-    updatedAt?: Date
+    updatedAt?: Date;
 }
